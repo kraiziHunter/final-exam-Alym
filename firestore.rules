@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isValidRun(data) {
+      return data.keys().hasAll([
+        'fn_name',
+        'input_value',
+        'result_value',
+        'plain_calls',
+        'memo_calls',
+        'plain_time_ms',
+        'memo_time_ms',
+        'created_at'
+      ])
+      && data.keys().hasOnly([
+        'fn_name',
+        'input_value',
+        'result_value',
+        'plain_calls',
+        'memo_calls',
+        'plain_time_ms',
+        'memo_time_ms',
+        'created_at'
+      ])
+      && data.fn_name in ['binary', 'palindrome']
+      && data.input_value is string
+      && data.input_value.size() > 0
+      && data.input_value.size() <= 500
+      && data.result_value is string
+      && data.result_value.size() > 0
+      && data.result_value.size() <= 200
+      && data.plain_calls is int
+      && data.plain_calls >= 1
+      && data.memo_calls is int
+      && data.memo_calls >= 1
+      && data.plain_time_ms is number
+      && data.plain_time_ms >= 0
+      && data.memo_time_ms is number
+      && data.memo_time_ms >= 0
+      && data.created_at is timestamp;
+    }
+
+    match /runs/{runId} {
+      allow read: if true;
+      allow create: if isValidRun(request.resource.data);
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

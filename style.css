@@ -262,6 +262,18 @@ main.container {
   min-width: 0;
 }
 
+@media (max-width: 420px) {
+  .card {
+    padding: 14px;
+    box-shadow: 4px 4px 0px var(--ink);
+  }
+
+  .btn {
+    width: 100%;
+    text-align: center;
+  }
+}
+
 .card h2 {
   margin: 0 0 16px;
   font-family: "Press Start 2P", "Pixelify Sans", monospace;

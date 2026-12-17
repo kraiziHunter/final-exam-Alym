@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recursion Lab — Self-Tests</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1>Recursion Lab — Self-Tests</h1>
+        <p class="subtitle">5 automated checks for <code>logic.js</code> (no DOM inside logic)</p>
+      </div>
+      <nav aria-label="Primary">
+        <a class="nav-link" href="index.html">Back to App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="card-header-row">
+        <h2>Test Suite Results</h2>
+        <span id="summary-badge" class="badge">Running...</span>
+      </div>
+      <ul id="test-results" class="test-list"></ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>Recursion Lab — Self-Tests</span>
+      <span>Alym Abylkasymov</span>
+    </div>
+  </footer>
+
+  <script src="logic.js"></script>
+  <script>
+    (function () {
+      var listEl = document.getElementById("test-results");
+      var badgeEl = document.getElementById("summary-badge");
+      var passed = 0;
+
+      function assert(condition, message) {
+        if (!condition) {
+          throw new Error(message || "Assertion failed");
+        }
+      }
+
+      var tests = [
+        {
+          name: "Test 1: Binary form converts 13 to '1101' recursively",
+          fn: function () {
+            var res = RecursionLab.runPlainBinary(13);
+            assert(res.result === "1101", "Expected '1101', got " + res.result);
+            assert(res.calls === 4, "Expected 4 calls, got " + res.calls);
+            assert(RecursionLab.runPlainBinary(0).result === "0", "Expected '0' for 0");
+          }
+        },
+        {
+          name: "Test 2: Palindrome check detects true and false cases",
+          fn: function () {
+            var t1 = RecursionLab.runPlainPalindrome("racecar");
+            var t2 = RecursionLab.runPlainPalindrome("pastel");
+            assert(t1.result === true, "Expected 'racecar' to be true");
+            assert(t2.result === false, "Expected 'pastel' to be false");
+          }
+        },
+        {
+          name: "Test 3: Memoized closure cache reduces calls on repeated/overlapping input",
+          fn: function () {
+            var engine = RecursionLab.createLabEngine();
+            var first = engine.execute("binary", "25");
+            var second = engine.execute("binary", "50");
+            assert(first.ok && second.ok, "Expected valid binary runs");
+            assert(
+              second.memoized.calls < second.plain.calls,
+              "Expected memoized calls (" + second.memoized.calls + ") < plain calls (" + second.plain.calls + ")"
+            );
+            assert(second.memoized.cacheHits >= 1, "Expected at least 1 cache hit");
+          }
+        },
+        {
+          name: "Test 4: Too-big input returns a friendly error message",
+          fn: function () {
+            var engine = RecursionLab.createLabEngine();
+            var bigNum = engine.execute("binary", "9999999999999999");
+            assert(!bigNum.ok, "Expected oversized number to fail validation");
+            assert(typeof bigNum.error === "string" && bigNum.error.length > 0, "Expected friendly error message");
+
+            var bigStr = engine.execute("palindrome", new Array(505).join("a"));
+            assert(!bigStr.ok, "Expected oversized string to fail validation");
+          }
+        },
+        {
+          name: "Test 5: Trace pagination shows 50 lines and reports remaining lines for More button",
+          fn: function () {
+            var sampleLines = new Array(75).join("line\n").trim().split("\n");
+            var page1 = RecursionLab.sliceTrace(sampleLines, 50);
+            assert(page1.visible.length === 50, "Expected 50 visible lines, got " + page1.visible.length);
+            assert(page1.hasMore === true, "Expected hasMore to be true");
+            assert(page1.remaining === 24, "Expected 24 remaining lines, got " + page1.remaining);
+
+            var page2 = RecursionLab.sliceTrace(sampleLines, 100);
+            assert(page2.visible.length === 74, "Expected all 74 lines on second page");
+            assert(page2.hasMore === false, "Expected hasMore to be false");
+          }
+        }
+      ];
+
+      tests.forEach(function (t) {
+        var li = document.createElement("li");
+        try {
+          t.fn();
+          passed += 1;
+          li.className = "test-item test-pass";
+          li.textContent = "PASS: " + t.name;
+        } catch (err) {
+          li.className = "test-item test-fail";
+          li.textContent = "FAIL: " + t.name + " — " + err.message;
+        }
+        listEl.appendChild(li);
+      });
+
+      badgeEl.textContent = passed + " / " + tests.length + " passed";
+      badgeEl.className = passed === tests.length ? "badge badge-success" : "badge badge-error";
+    })();
+  </script>
+</body>
+</html>

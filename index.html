@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recursion Lab — Binary Form &amp; Palindrome</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div>
+        <h1 data-i18n="title">Recursion Lab</h1>
+        <p class="subtitle" data-i18n="subtitle">Binary form &amp; palindrome — pure recursion, zero loops</p>
+      </div>
+      <nav aria-label="Primary" class="header-actions">
+        <div class="lang-switcher">
+          <label for="lang-select" class="sr-only" data-i18n="langLabel">Language</label>
+          <select id="lang-select" class="lang-select" aria-label="Language">
+            <option value="ru">RU</option>
+            <option value="en">EN</option>
+            <option value="ky">KY</option>
+          </select>
+        </div>
+        <a class="nav-link" href="tests.html" data-i18n="navTests">Self-Tests (5)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container grid-layout">
+    <!-- Input & Controls -->
+    <section class="card" aria-labelledby="runner-heading">
+      <h2 id="runner-heading" data-i18n="runnerHeading">Run Recursive Function</h2>
+
+      <form id="lab-form" novalidate>
+        <div class="form-group">
+          <label for="function-select" data-i18n="chooseFn">Choose function</label>
+          <select id="function-select" name="fn">
+            <option value="binary" data-i18n="optBinary">Binary form (decimal integer &rarr; binary)</option>
+            <option value="palindrome" data-i18n="optPalindrome">Palindrome check (word / phrase / number)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="input-value" id="input-label">Enter a non-negative integer</label>
+          <input
+            id="input-value"
+            name="inputValue"
+            type="text"
+            placeholder="e.g., 42 or 1048575"
+            autocomplete="off"
+            required
+          />
+          <p class="hint" id="input-hint"></p>
+        </div>
+
+        <div class="actions-row">
+          <button type="submit" id="run-btn" class="btn btn-primary" data-i18n="runBtn">Run &amp; Save</button>
+          <button type="button" id="clear-cache-btn" class="btn btn-secondary" data-i18n="clearCacheBtn">Reset Memo Cache</button>
+        </div>
+      </form>
+
+      <div id="status-banner" class="status-banner hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Results & Comparison -->
+    <section class="card" aria-labelledby="results-heading">
+      <h2 id="results-heading" data-i18n="resultsHeading">Result &amp; Comparison</h2>
+
+      <div id="results-empty" class="empty-state" data-i18n="resultsEmpty">
+        Run a function to see the result, plain vs. memoized comparison, and call trace.
+      </div>
+
+      <div id="results-content" class="hidden">
+        <div class="result-box">
+          <span class="result-label" data-i18n="outputLabel">Output</span>
+          <strong id="result-value" class="result-value"></strong>
+        </div>
+
+        <div class="compare-grid">
+          <div class="compare-card">
+            <h3 data-i18n="plainTitle">Plain Recursion</h3>
+            <p><span class="metric-label" data-i18n="callsLabel">Calls:</span> <strong id="plain-calls">0</strong></p>
+            <p><span class="metric-label" data-i18n="timeLabel">Time:</span> <strong id="plain-time">0 ms</strong></p>
+          </div>
+          <div class="compare-card compare-memo">
+            <h3 data-i18n="memoTitle">Memoized (Closure Cache)</h3>
+            <p><span class="metric-label" data-i18n="callsLabel">Calls:</span> <strong id="memo-calls">0</strong></p>
+            <p><span class="metric-label" data-i18n="timeLabel">Time:</span> <strong id="memo-time">0 ms</strong></p>
+            <p><span class="metric-label" data-i18n="hitsLabel">Cache hits:</span> <strong id="memo-hits">0</strong></p>
+          </div>
+        </div>
+
+        <div class="trace-section">
+          <div class="card-header-row">
+            <h3><span data-i18n="traceTitle">Call Trace</span> <span id="trace-count" class="badge">0 lines</span></h3>
+          </div>
+          <pre id="trace-output" class="trace-box"></pre>
+          <button type="button" id="more-trace-btn" class="btn btn-secondary hidden">More (+50 lines)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- History from Database -->
+    <section class="card full-span" aria-labelledby="history-heading">
+      <div class="card-header-row">
+        <h2 id="history-heading" data-i18n="historyHeading">Run History (Database)</h2>
+        <button type="button" id="refresh-history-btn" class="btn btn-secondary btn-sm" data-i18n="refreshBtn">Refresh</button>
+      </div>
+
+      <div id="history-status" class="status-banner hidden" role="status" aria-live="polite"></div>
+
+      <div id="history-loading" class="loading-state hidden" data-i18n="historyLoading">Loading saved runs from database...</div>
+      <div id="history-empty" class="empty-state" data-i18n="historyEmpty">No saved runs yet. Run a function to save it to the database.</div>
+
+      <div class="table-wrap hidden" id="history-table-wrap">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th data-i18n="colFn">Function</th>
+              <th data-i18n="colInput">Input</th>
+              <th data-i18n="colResult">Result</th>
+              <th data-i18n="colPlain">Plain Calls</th>
+              <th data-i18n="colMemo">Memo Calls</th>
+              <th data-i18n="colTime">Time (ms)</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>Recursion Lab &mdash; Binary Form &amp; Palindrome</span>
+      <span>Alym Abylkasymov</span>
+    </div>
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
